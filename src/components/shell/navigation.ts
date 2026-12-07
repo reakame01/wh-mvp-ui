@@ -1,0 +1,155 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Boxes,
+  Factory,
+  FolderOpen,
+  LayoutDashboard,
+  Package,
+  ReceiptText,
+  ShieldCheck,
+  ShoppingCart,
+  SlidersHorizontal,
+  Store,
+  Truck,
+  Users,
+  Warehouse,
+} from "lucide-react";
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  permission?: string;
+};
+
+export type NavGroup = {
+  label?: string;
+  items: NavItem[];
+};
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [
+      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: "Inventory",
+    items: [
+      { href: "/stock/balances", label: "Stock balances", icon: Boxes },
+      { href: "/stock/movements", label: "Stock movements", icon: ReceiptText },
+      { href: "/stock/adjustments", label: "Adjustments", icon: SlidersHorizontal },
+    ],
+  },
+  {
+    label: "Inbound",
+    items: [
+      { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
+      { href: "/goods-receipts", label: "Goods receipts", icon: Package },
+    ],
+  },
+  {
+    label: "Outbound",
+    items: [
+      { href: "/sales-orders", label: "Sales orders", icon: Truck },
+      { href: "/transfers", label: "Transfers", icon: ArrowLeftRight },
+    ],
+  },
+  {
+    label: "Master data",
+    items: [
+      { href: "/products", label: "Products", icon: Package },
+      { href: "/categories", label: "Categories", icon: FolderOpen },
+      { href: "/warehouses", label: "Warehouses & bins", icon: Warehouse },
+      { href: "/suppliers", label: "Suppliers", icon: Factory },
+      { href: "/customers", label: "Customers", icon: Store },
+    ],
+  },
+  {
+    label: "Governance",
+    items: [
+      {
+        href: "/audit-log",
+        label: "Audit log",
+        icon: ShieldCheck,
+        permission: "audit:read",
+      },
+      {
+        href: "/users",
+        label: "Users",
+        icon: Users,
+        permission: "users:write",
+      },
+    ],
+  },
+];
+
+export const ROUTE_PERMISSIONS: Record<string, string> = {
+  "/audit-log": "audit:read",
+  "/users": "users:write",
+};
+
+export const PAGE_COPY: Record<string, { title: string; description: string }> = {
+  "/": {
+    title: "Home",
+    description:
+      "Business screens come in later slices. The ledger, inbound, and outbound pages are not on this shell yet.",
+  },
+  "/stock/balances": {
+    title: "Stock balances",
+    description: "On-hand, reserved, and available quantities will be listed here.",
+  },
+  "/stock/movements": {
+    title: "Stock movements",
+    description: "The append-only movement history will be listed here.",
+  },
+  "/stock/adjustments": {
+    title: "Adjustments",
+    description: "Count corrections and write-offs will be posted from here.",
+  },
+  "/purchase-orders": {
+    title: "Purchase orders",
+    description: "Supplier orders will be created and received from here.",
+  },
+  "/goods-receipts": {
+    title: "Goods receipts",
+    description: "Receipts posted against purchase orders will be listed here.",
+  },
+  "/sales-orders": {
+    title: "Sales orders",
+    description: "Allocation, picking, and shipment will be handled here.",
+  },
+  "/transfers": {
+    title: "Transfers",
+    description: "In-transit moves between bins will be handled here.",
+  },
+  "/products": {
+    title: "Products",
+    description: "SKU master data will be maintained here.",
+  },
+  "/categories": {
+    title: "Categories",
+    description: "Product categories will be maintained here.",
+  },
+  "/warehouses": {
+    title: "Warehouses & bins",
+    description: "Warehouses and bin locations will be maintained here.",
+  },
+  "/suppliers": {
+    title: "Suppliers",
+    description: "Supplier master data will be maintained here.",
+  },
+  "/customers": {
+    title: "Customers",
+    description: "Customer master data will be maintained here.",
+  },
+  "/audit-log": {
+    title: "Audit log",
+    description: "Who changed what, and when, will be listed here.",
+  },
+  "/users": {
+    title: "Users",
+    description: "Warehouse user accounts will be created here.",
+  },
+};
