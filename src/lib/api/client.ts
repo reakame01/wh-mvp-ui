@@ -8,21 +8,37 @@ export const API_PREFIX = "/backend";
 const LOGIN_PATH = "/auth/login";
 const REFRESH_PATH = "/auth/refresh";
 
+export type StockHoldDetails = {
+  onHand: string;
+  reserved: string;
+  inTransit: string;
+};
+
+export type OpenPurchaseOrderDetails = {
+  count: number;
+  purchaseOrderIds: string[];
+};
+
+export type ApiErrorDetails = StockHoldDetails | OpenPurchaseOrderDetails;
+
 export type ApiErrorBody = {
   status: number;
   code?: string;
   message: string;
+  details?: ApiErrorDetails;
 };
 
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
+  readonly details?: ApiErrorDetails;
 
   constructor(body: ApiErrorBody) {
     super(body.message);
     this.name = "ApiError";
     this.status = body.status;
     this.code = body.code;
+    this.details = body.details;
   }
 }
 
@@ -220,5 +236,34 @@ function readError(status: number, payload: unknown): ApiErrorBody {
     status,
     code: typeof body.code === "string" ? body.code : undefined,
     message,
+    details: readDetails(payload),
   };
+}
+
+function readDetails(payload: object): ApiErrorDetails | undefined {
+  const details = (payload as { details?: unknown }).details;
+  if (!details || typeof details !== "object") {
+    return undefined;
+  }
+  const value = details as Record<string, unknown>;
+  if (
+    typeof value.onHand === "string" &&
+    typeof value.reserved === "string" &&
+    typeof value.inTransit === "string"
+  ) {
+    return {
+      onHand: value.onHand,
+      reserved: value.reserved,
+      inTransit: value.inTransit,
+    };
+  }
+  if (typeof value.count === "number" && Array.isArray(value.purchaseOrderIds)) {
+    return {
+      count: value.count,
+      purchaseOrderIds: value.purchaseOrderIds.filter(
+        (id): id is string => typeof id === "string",
+      ),
+    };
+  }
+  return undefined;
 }
