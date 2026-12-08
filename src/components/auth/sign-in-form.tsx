@@ -6,7 +6,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ApiError, signIn } from "@/lib/api/client";
-import { STOCK_BALANCES_PATH } from "@/components/shell/navigation";
 import { useSessionStore } from "@/stores/session-store";
 
 const signInSchema = z.object({
@@ -156,7 +155,7 @@ export function SignInForm() {
 function readReturnPath(): string {
   const next = new URLSearchParams(window.location.search).get("next");
   if (!next || next === "/" || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/sign-in")) {
-    return STOCK_BALANCES_PATH;
+    return "/";
   }
   return next;
 }

@@ -94,9 +94,9 @@ export const ROUTE_PERMISSIONS: Record<string, string> = {
 
 export const PAGE_COPY: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "Home",
+    title: "Dashboard",
     description:
-      "Stock balances, the movement ledger, and adjustments are in Inventory. Purchase orders and goods receipts are in Inbound. Sales orders and transfers are in Outbound. The dashboard comes in a later slice.",
+      "Stock value, low stock, recent movements, and open purchase orders, sales orders, and transfers.",
   },
   "/stock/balances": {
     title: "Stock balances",
