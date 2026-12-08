@@ -6,7 +6,8 @@ import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/top-bar";
 import { NoPermissionPanel } from "@/components/shell/placeholder-page";
 import { ROUTE_PERMISSIONS } from "@/components/shell/navigation";
-import { SESSION_STORAGE_KEY, useSessionStore } from "@/stores/session-store";
+import { readStoredRefreshToken } from "@/lib/stored-session";
+import { useSessionStore } from "@/stores/session-store";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -63,19 +64,4 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-}
-
-function readStoredRefreshToken(): string | null {
-  try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    const parsed = JSON.parse(raw) as {
-      state?: { refreshToken?: string | null };
-    };
-    return parsed.state?.refreshToken ?? null;
-  } catch {
-    return null;
-  }
 }

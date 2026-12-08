@@ -2,18 +2,9 @@
 
 import { Circle, CircleCheck, Eye, EyeOff, Info, ShieldCheck, UserPlus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { z } from "zod";
 import { ApiError } from "@/lib/api/client";
 import { createUser, type UserRole } from "@/lib/api/users";
-
-const USER_ROLES = ["Staff", "Manager", "Viewer", "Admin"] as const;
-
-const createUserSchema = z.object({
-  fullName: z.string().trim().min(1, "Enter a full name"),
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  role: z.enum(USER_ROLES),
-});
+import { createUserSchema } from "@/lib/create-user";
 
 const ROLE_OPTIONS: {
   value: UserRole;

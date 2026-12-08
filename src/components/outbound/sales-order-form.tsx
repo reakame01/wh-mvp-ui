@@ -7,13 +7,13 @@ import { createIdempotencyKey } from "@/lib/api/client";
 import { errorText, listCustomers, listWarehouses, type Contact, type Warehouse } from "@/lib/api/master-data";
 import {
   availableInWarehouse,
-  classifyOrderedQty,
   createSalesOrder,
   fetchCustomer,
   fetchWarehouse,
   requestedShipAtFromDay,
 } from "@/lib/api/outbound";
 import { fetchProduct, searchProducts } from "@/lib/api/stock";
+import { collectSalesOrderLines, SALES_ORDER_DRAFT_REQUIRED } from "@/lib/sales-order-draft";
 import { useSessionStore } from "@/stores/session-store";
 import { contactLabel, warehouseLabel } from "@/components/outbound/sales-order-list";
 
@@ -25,13 +25,8 @@ type DraftLine = {
   quantity: string;
 };
 
-const EMPTY_FORM = "Choose a customer, a warehouse, and at least one product with a quantity greater than zero.";
-const UNIQUE_PRODUCT = "productId must be unique on a sales order";
-const QTY_ZERO = "orderedQty must be greater than zero";
-const QTY_DECIMAL = "orderedQty must be a decimal string";
 const CUSTOMER_INACTIVE = "Cannot create a sales order for an inactive customer";
 const WAREHOUSE_INACTIVE = "Cannot create a sales order for an inactive warehouse";
-const PRODUCT_INACTIVE = "Cannot order an inactive product";
 
 const FIELD_CLASS =
   "rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1.5 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary";
@@ -60,7 +55,7 @@ export function SalesOrderForm() {
       return;
     }
     if (!customerId || !warehouseId) {
-      setError(EMPTY_FORM);
+      setError(SALES_ORDER_DRAFT_REQUIRED);
       return;
     }
     if (customerActive === false) {
@@ -71,39 +66,9 @@ export function SalesOrderForm() {
       setError(WAREHOUSE_INACTIVE);
       return;
     }
-    const draft: { productId: string; orderedQty: string }[] = [];
-    for (const line of lines) {
-      const quantity = classifyOrderedQty(line.quantity);
-      if (!line.productId && quantity.kind === "blank") {
-        continue;
-      }
-      if (!line.productId) {
-        setError(EMPTY_FORM);
-        return;
-      }
-      if (quantity.kind === "blank") {
-        continue;
-      }
-      if (quantity.kind === "decimal") {
-        setError(QTY_DECIMAL);
-        return;
-      }
-      if (quantity.kind === "zero") {
-        setError(QTY_ZERO);
-        return;
-      }
-      if (line.productActive === false) {
-        setError(PRODUCT_INACTIVE);
-        return;
-      }
-      draft.push({ productId: line.productId, orderedQty: quantity.orderedQty });
-    }
-    if (draft.length === 0) {
-      setError(EMPTY_FORM);
-      return;
-    }
-    if (new Set(draft.map((line) => line.productId)).size !== draft.length) {
-      setError(UNIQUE_PRODUCT);
+    const collected = collectSalesOrderLines(lines);
+    if (!collected.ok) {
+      setError(collected.message);
       return;
     }
     const requestedShipAt = requestedShipAtFromDay(shipDay);
@@ -115,7 +80,7 @@ export function SalesOrderForm() {
           customerId,
           warehouseId,
           ...(requestedShipAt ? { requestedShipAt } : {}),
-          lines: draft,
+          lines: collected.lines,
         },
         createIdempotencyKey(),
       );

@@ -14,7 +14,7 @@ Web client for the Warehouse MVP API. The API is the showcase. This app stays a 
 | Icons | Lucide |
 | Sign-in form | React Hook Form for the inputs, Zod `safeParse` for the values |
 
-`QueryClientProvider` is mounted in `src/components/providers.tsx`. Screens do not call `useQuery` or `useMutation`. They call the modules in `src/lib/api` and keep the response in component state. There is no `npm test` script. `npm run lint` and `npm run typecheck` are the checks.
+`QueryClientProvider` is mounted in `src/components/providers.tsx`. Screens do not call `useQuery` or `useMutation`. They call the modules in `src/lib/api` and keep the response in component state. `npm test` runs the unit tests for those behavior modules. `npm run test:cov` fails unless their line and branch coverage is above 80%. `npm run lint` and `npm run typecheck` still run as well.
 
 ## Run locally
 
@@ -33,6 +33,8 @@ Open http://localhost:3001.
 | `npm run dev` | Dev server on port 3001 |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest, no browser) |
+| `npm run test:cov` | The same tests with the coverage gate |
 | `npm run build` | Production build |
 | `npm start` | Serve the production build on port 3001 |
 

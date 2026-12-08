@@ -3,7 +3,7 @@
 import { ShieldCheck, Warehouse } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_GROUPS } from "@/components/shell/navigation";
+import { isNavActive, visibleNavGroups } from "@/lib/navigation";
 import { useSessionStore } from "@/stores/session-store";
 
 export function Sidebar() {
@@ -28,13 +28,7 @@ export function Sidebar() {
         </div>
 
         <nav aria-label="Primary navigation" className="flex flex-col gap-4 p-3">
-          {NAV_GROUPS.map((group) => {
-            const items = group.items.filter(
-              (item) => !item.permission || permissions.includes(item.permission),
-            );
-            if (items.length === 0) {
-              return null;
-            }
+          {visibleNavGroups(permissions).map((group) => {
             return (
               <div key={group.label ?? "home"} className="flex flex-col gap-1">
                 {group.label ? (
@@ -42,11 +36,8 @@ export function Sidebar() {
                     {group.label}
                   </p>
                 ) : null}
-                {items.map((item) => {
-                  const active =
-                    item.href === "/"
-                      ? pathname === "/"
-                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                {group.items.map((item) => {
+                  const active = isNavActive(item.href, pathname);
                   const Icon = item.icon;
                   return (
                     <Link

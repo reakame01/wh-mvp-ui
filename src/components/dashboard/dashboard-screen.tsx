@@ -11,6 +11,17 @@ import {
   type DashboardSummary,
 } from "@/lib/api/dashboard";
 import { errorText, formatTimestamp } from "@/lib/api/master-data";
+import {
+  lowStockHref,
+  lowStockRowHref,
+  missingCostChip,
+  movementRowHref,
+  movementsHref,
+  purchaseOrderHref,
+  quantityClass,
+  salesOrderHref,
+  transferHref,
+} from "@/lib/dashboard-links";
 import { ALL_WAREHOUSES, useSessionStore } from "@/stores/session-store";
 
 const PURCHASE_ORDER_STATUSES = ["ORDERED", "PARTIALLY_RECEIVED"] as const;
@@ -42,6 +53,9 @@ export function DashboardScreen() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(true);
   const copy = PAGE_COPY["/"];
+  const costChip = summary
+    ? missingCostChip(summary.stockValue.productsWithStockWithoutCost)
+    : null;
 
   if (seenWarehouse !== warehouseId) {
     setSeenWarehouse(warehouseId);
@@ -111,11 +125,10 @@ export function DashboardScreen() {
               currency={summary.currency}
             />
           </div>
-          {summary.stockValue.productsWithStockWithoutCost > 0 ? (
+          {costChip ? (
             <p className="font-body text-body-md text-light-on-warning-container">
               <span className="inline-flex rounded-sm bg-light-warning-container px-2 py-0.5">
-                {summary.stockValue.productsWithStockWithoutCost} products with stock but no
-                standard cost.
+                {costChip}
               </span>
             </p>
           ) : null}
@@ -124,7 +137,7 @@ export function DashboardScreen() {
             <CardHeader
               title="Low stock"
               detail={`${summary.lowStock.count}`}
-              href="/stock/balances?lowStock=true"
+              href={lowStockHref()}
             />
             {summary.lowStock.items.length === 0 ? (
               <p className="px-5 py-8 text-center font-body text-body-md text-light-on-surface-variant">
@@ -152,9 +165,7 @@ export function DashboardScreen() {
                         key={item.productId}
                         className="cursor-pointer"
                         onClick={() =>
-                          router.push(
-                            `/stock/balances?lowStock=true&productId=${encodeURIComponent(item.productId)}`,
-                          )
+                          router.push(lowStockRowHref(item.productId))
                         }
                       >
                         <td className="px-4 py-3 font-mono text-mono-sm text-light-on-surface">
@@ -178,7 +189,7 @@ export function DashboardScreen() {
           </section>
 
           <section className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
-            <CardHeader title="Recent movements" href="/stock/movements" />
+            <CardHeader title="Recent movements" href={movementsHref()} />
             {summary.recentMovements.length === 0 ? (
               <p className="px-5 py-8 text-center font-body text-body-md text-light-on-surface-variant">
                 No stock movements yet.
@@ -205,9 +216,7 @@ export function DashboardScreen() {
                         key={movement.id}
                         className="cursor-pointer"
                         onClick={() =>
-                          router.push(
-                            `/stock/movements?movementId=${encodeURIComponent(movement.id)}`,
-                          )
+                          router.push(movementRowHref(movement.id))
                         }
                       >
                         <td className="px-4 py-3 font-mono text-mono-sm text-light-on-surface">
@@ -240,7 +249,7 @@ export function DashboardScreen() {
               {PURCHASE_ORDER_STATUSES.map((status) => (
                 <CounterLink
                   key={status}
-                  href={`/purchase-orders?poStatus=${status}`}
+                  href={purchaseOrderHref(status)}
                   status={status}
                   count={summary.openDocuments.purchaseOrders[status]}
                 />
@@ -260,7 +269,7 @@ export function DashboardScreen() {
               {TRANSFER_STATUSES.map((status) => (
                 <CounterLink
                   key={status}
-                  href={`/transfers?trStatus=${status}`}
+                  href={transferHref(status)}
                   status={status}
                   count={summary.openDocuments.transfers[status]}
                 />
@@ -356,22 +365,4 @@ function CounterLink({
 
 function MovementType({ type }: { type: DashboardMovement["type"] }) {
   return <StatusBadge tone={STATUS_TONE[type] ?? "neutral"}>{type}</StatusBadge>;
-}
-
-function salesOrderHref(status: string, warehouseId: string | undefined): string {
-  const params = new URLSearchParams({ soStatus: status });
-  if (warehouseId) {
-    params.set("warehouseId", warehouseId);
-  }
-  return `/sales-orders?${params.toString()}`;
-}
-
-function quantityClass(value: string): string {
-  if (value.startsWith("-")) {
-    return "text-light-error";
-  }
-  if (/^0+(\.0+)?$/.test(value)) {
-    return "text-light-on-surface";
-  }
-  return "text-light-secondary";
 }
