@@ -121,7 +121,7 @@ export function useMasterSearch() {
 }
 
 const EMPTY_META: PageMeta = { page: 1, pageSize: 20, total: 0, totalPages: 0 };
-const SEARCH_COMMIT_MS = 300;
+export const SEARCH_COMMIT_MS = 300;
 
 function pageMeta(params: object | null): PageMeta {
   if (!params) {

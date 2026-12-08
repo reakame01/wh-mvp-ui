@@ -148,7 +148,8 @@ export const PAGE_COPY: Record<string, { title: string; description: string }> =
   },
   "/audit-log": {
     title: "Audit log",
-    description: "Who changed what, and when, will be listed here.",
+    description:
+      "Read who changed what, with the before and after values and any per-bin stock effects.",
   },
   "/users": {
     title: "Users",
