@@ -143,6 +143,54 @@ export function getStockMovement(id: string): Promise<StockMovement> {
   return apiRequest<StockMovement>(`/stock/movements/${encodeURIComponent(id)}`);
 }
 
+export type PostAdjustmentInput = {
+  productId: string;
+  locationId: string;
+  reasonCode: ReasonCode;
+  note?: string;
+} & (
+  | { quantityDelta: string; countedQuantity?: undefined }
+  | { countedQuantity: string; quantityDelta?: undefined }
+);
+
+export function postAdjustment(
+  input: PostAdjustmentInput,
+  idempotencyKey: string,
+): Promise<StockMovement> {
+  const body: {
+    productId: string;
+    locationId: string;
+    reasonCode: ReasonCode;
+    note?: string;
+    quantityDelta?: string;
+    countedQuantity?: string;
+  } = {
+    productId: input.productId,
+    locationId: input.locationId,
+    reasonCode: input.reasonCode,
+  };
+  if (input.quantityDelta !== undefined) {
+    body.quantityDelta = input.quantityDelta;
+  } else {
+    body.countedQuantity = input.countedQuantity;
+  }
+  if (input.note !== undefined) {
+    body.note = input.note;
+  }
+  return apiRequest<StockMovement>("/stock/adjustments", {
+    method: "POST",
+    body,
+    idempotencyKey,
+  });
+}
+
+export function reverseAdjustment(movementId: string, note: string): Promise<StockMovement> {
+  return apiRequest<StockMovement>(
+    `/stock/adjustments/${encodeURIComponent(movementId)}/reversal`,
+    { method: "POST", body: { note } },
+  );
+}
+
 export function fetchProduct(id: string): Promise<Product | null> {
   return readOrNull<Product>(`/products/${encodeURIComponent(id)}`);
 }
