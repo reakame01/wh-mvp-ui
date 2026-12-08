@@ -70,6 +70,8 @@ export function RecordDrawer({
   saveLabel,
   pending,
   error,
+  wide = false,
+  hideActions = false,
   onClose,
   onSubmit,
   children,
@@ -79,6 +81,8 @@ export function RecordDrawer({
   saveLabel: string;
   pending: boolean;
   error: string | null;
+  wide?: boolean;
+  hideActions?: boolean;
   onClose: () => void;
   onSubmit: () => void;
   children: ReactNode;
@@ -98,7 +102,7 @@ export function RecordDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="record-drawer-title"
-        className="flex h-full w-full max-w-md flex-col border-l border-light-outline-variant bg-light-surface-container-lowest shadow-xl"
+        className={`flex h-full w-full flex-col border-l border-light-outline-variant bg-light-surface-container-lowest shadow-xl ${wide ? "max-w-5xl" : "max-w-md"}`}
       >
         <div className="flex items-center justify-between border-b border-light-outline-variant px-6 py-4">
           <h2 id="record-drawer-title" className="font-headline text-headline-sm text-light-on-surface">
@@ -122,22 +126,24 @@ export function RecordDrawer({
               </p>
             ) : null}
           </div>
-          <div className="flex items-center justify-end gap-3 border-t border-light-outline-variant px-6 py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded bg-light-primary px-4 py-2 font-label text-label-lg text-light-on-primary hover:bg-light-primary-container disabled:opacity-60"
-            >
-              {pending ? "Saving…" : saveLabel}
-            </button>
-          </div>
+          {hideActions ? null : (
+            <div className="flex items-center justify-end gap-3 border-t border-light-outline-variant px-6 py-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={pending}
+                className="rounded bg-light-primary px-4 py-2 font-label text-label-lg text-light-on-primary hover:bg-light-primary-container disabled:opacity-60"
+              >
+                {pending ? "Saving…" : saveLabel}
+              </button>
+            </div>
+          )}
         </form>
       </div>
     </div>

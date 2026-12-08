@@ -85,6 +85,8 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+export const STOCK_BALANCES_PATH = "/stock/balances";
+
 export const ROUTE_PERMISSIONS: Record<string, string> = {
   "/audit-log": "audit:read",
   "/users": "users:write",
@@ -94,15 +96,15 @@ export const PAGE_COPY: Record<string, { title: string; description: string }> =
   "/": {
     title: "Home",
     description:
-      "Business screens come in later slices. The ledger, inbound, and outbound pages are not on this shell yet.",
+      "Stock balances and the movement ledger are in Inventory. Inbound, outbound, and the dashboard come in later slices.",
   },
   "/stock/balances": {
     title: "Stock balances",
-    description: "On-hand, reserved, and available quantities will be listed here.",
+    description: "On-hand, reserved, and available quantities for each product and bin.",
   },
   "/stock/movements": {
     title: "Stock movements",
-    description: "The append-only movement history will be listed here.",
+    description: "Append-only ledger of receipts, issues, transfers, and adjustments.",
   },
   "/stock/adjustments": {
     title: "Adjustments",
