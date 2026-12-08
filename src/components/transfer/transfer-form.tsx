@@ -10,11 +10,10 @@ import { fetchLocation, fetchProduct, searchLocations, searchProducts } from "@/
 import {
   NOTE_MAX,
   availableAtBin,
-  classifyQuantity,
   createTransfer,
   fetchWarehouse,
-  type TransferDraftLine,
 } from "@/lib/api/transfer";
+import { collectTransferLines } from "@/lib/transfer-draft";
 import { useSessionStore } from "@/stores/session-store";
 
 type DraftLine = {
@@ -31,15 +30,8 @@ type DraftLine = {
   quantity: string;
 };
 
-const LINES_EMPTY = "lines must not be empty";
-const QTY_DECIMAL = "quantity must be a decimal string";
-const QTY_ZERO = "quantity must be greater than zero";
-const SAME_BIN = "fromLocationId and toLocationId must be different";
-const UNIQUE_LINE = "productId and fromLocationId must be unique on a transfer";
 const NOTE_TOO_LONG = `note must be at most ${NOTE_MAX} characters`;
 const WAREHOUSE_INACTIVE = "Cannot create a transfer for an inactive warehouse";
-const PRODUCT_INACTIVE = "Cannot transfer an inactive product";
-const LOCATION_INACTIVE = "Cannot transfer from or to an inactive bin";
 
 const FIELD_CLASS =
   "rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1.5 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary";
@@ -105,58 +97,9 @@ export function TransferForm() {
       setError(NOTE_TOO_LONG);
       return;
     }
-    const draft: TransferDraftLine[] = [];
-    for (const line of lines) {
-      if (isBlankLine(line)) {
-        continue;
-      }
-      if (!line.productId) {
-        setError("productId must not be blank");
-        return;
-      }
-      if (!line.fromLocationId) {
-        setError("fromLocationId must not be blank");
-        return;
-      }
-      if (!line.toLocationId) {
-        setError("toLocationId must not be blank");
-        return;
-      }
-      const quantity = classifyQuantity(line.quantity);
-      if (quantity.kind === "blank" || quantity.kind === "decimal") {
-        setError(QTY_DECIMAL);
-        return;
-      }
-      if (quantity.kind === "zero") {
-        setError(QTY_ZERO);
-        return;
-      }
-      if (line.fromLocationId === line.toLocationId) {
-        setError(SAME_BIN);
-        return;
-      }
-      if (line.productActive === false) {
-        setError(PRODUCT_INACTIVE);
-        return;
-      }
-      if (line.fromLocationActive === false || line.toLocationActive === false) {
-        setError(LOCATION_INACTIVE);
-        return;
-      }
-      draft.push({
-        productId: line.productId,
-        fromLocationId: line.fromLocationId,
-        toLocationId: line.toLocationId,
-        quantity: quantity.quantity,
-      });
-    }
-    if (draft.length === 0) {
-      setError(LINES_EMPTY);
-      return;
-    }
-    const keys = draft.map((line) => `${line.productId}\0${line.fromLocationId}`);
-    if (new Set(keys).size !== keys.length) {
-      setError(UNIQUE_LINE);
+    const collected = collectTransferLines(lines);
+    if (!collected.ok) {
+      setError(collected.message);
       return;
     }
     const trimmedNote = note.trim();
@@ -168,7 +111,7 @@ export function TransferForm() {
           fromWarehouseId,
           toWarehouseId,
           ...(trimmedNote ? { note: trimmedNote } : {}),
-          lines: draft,
+          lines: collected.lines,
         },
         createIdempotencyKey(),
       );
@@ -417,10 +360,6 @@ function applyWarehouse(
 ) {
   setName(warehouse ? warehouseLabel(warehouse, id) : id);
   setActive(warehouse ? warehouse.isActive : null);
-}
-
-function isBlankLine(line: DraftLine): boolean {
-  return !line.productId && !line.fromLocationId && !line.toLocationId && !line.quantity.trim();
 }
 
 function emptyLine(): DraftLine {
