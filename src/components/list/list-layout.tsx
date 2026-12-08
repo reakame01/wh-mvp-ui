@@ -7,7 +7,6 @@ import {
   errorText,
   type ListQueryState,
   type ListStatusFilter,
-  type ListParams,
   type PageMeta,
   type PagedResult,
 } from "@/lib/api/master-data";
@@ -124,9 +123,22 @@ export function useMasterSearch() {
 const EMPTY_META: PageMeta = { page: 1, pageSize: 20, total: 0, totalPages: 0 };
 const SEARCH_COMMIT_MS = 300;
 
-export function usePagedResource<T>(
-  params: ListParams | null,
-  load: (params: ListParams) => Promise<PagedResult<T>>,
+function pageMeta(params: object | null): PageMeta {
+  if (!params) {
+    return EMPTY_META;
+  }
+  const value = params as { page?: number; pageSize?: number };
+  return {
+    page: value.page ?? 1,
+    pageSize: value.pageSize ?? 20,
+    total: 0,
+    totalPages: 0,
+  };
+}
+
+export function usePagedResource<T, P extends object>(
+  params: P | null,
+  load: (params: P) => Promise<PagedResult<T>>,
   scopeKey = "",
 ) {
   const key = params ? JSON.stringify(params) : "";
@@ -150,9 +162,7 @@ export function usePagedResource<T>(
     setSnapshot({
       requestId,
       rows: [],
-      meta: params
-        ? { page: params.page ?? 1, pageSize: params.pageSize ?? 20, total: 0, totalPages: 0 }
-        : EMPTY_META,
+      meta: pageMeta(params),
       loadState: requestId ? "loading" : "ready",
       errorMessage: null,
     });
@@ -163,7 +173,7 @@ export function usePagedResource<T>(
       return;
     }
     let cancelled = false;
-    void load(JSON.parse(key) as ListParams)
+    void load(JSON.parse(key) as P)
       .then((page) => {
         if (cancelled) {
           return;
@@ -222,6 +232,8 @@ export function ListLayout<Row>({
   onRowClick,
   selectedKey,
   embedded = false,
+  showSearch = true,
+  showStatus = true,
 }: {
   title: string;
   subtitle?: string;
@@ -242,6 +254,8 @@ export function ListLayout<Row>({
   onRowClick?: (row: Row) => void;
   selectedKey?: string | null;
   embedded?: boolean;
+  showSearch?: boolean;
+  showStatus?: boolean;
 }) {
   const [draftSearch, setDraftSearch] = useState(query.search);
   const [seenUrlSearch, setSeenUrlSearch] = useState(query.search);
@@ -313,35 +327,39 @@ export function ListLayout<Row>({
         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-4 shadow-sm"
       >
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-          <div className="relative w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-light-on-surface-variant"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={draftSearch}
-              onChange={(event) => {
-                setPendingSearch(event.target.value);
-                setDraftSearch(event.target.value);
-              }}
-              placeholder={searchPlaceholder}
-              aria-label={`Search ${title}`}
-              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pr-3 pl-9 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
-            />
-          </div>
-          <select
-            aria-label={`Filter ${title} by status`}
-            value={query.status}
-            onChange={(event) =>
-              update({ status: event.target.value as ListStatusFilter }, true)
-            }
-            className="rounded border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pr-8 pl-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
-          >
-            <option value="ALL">All statuses</option>
-            <option value="ACTIVE">Active only</option>
-            <option value="INACTIVE">Inactive only</option>
-          </select>
+          {showSearch ? (
+            <div className="relative w-64">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-light-on-surface-variant"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={draftSearch}
+                onChange={(event) => {
+                  setPendingSearch(event.target.value);
+                  setDraftSearch(event.target.value);
+                }}
+                placeholder={searchPlaceholder}
+                aria-label={`Search ${title}`}
+                className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pr-3 pl-9 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
+              />
+            </div>
+          ) : null}
+          {showStatus ? (
+            <select
+              aria-label={`Filter ${title} by status`}
+              value={query.status}
+              onChange={(event) =>
+                update({ status: event.target.value as ListStatusFilter }, true)
+              }
+              className="rounded border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pr-8 pl-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary"
+            >
+              <option value="ALL">All statuses</option>
+              <option value="ACTIVE">Active only</option>
+              <option value="INACTIVE">Inactive only</option>
+            </select>
+          ) : null}
           <select
             aria-label={`Sort ${title}`}
             value={query.sort}

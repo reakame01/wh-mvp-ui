@@ -2,8 +2,9 @@
 
 import { LogOut, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signOut } from "@/lib/api/client";
+import { listEveryPage, listWarehouses, PICKER_PAGE_SIZE, type Warehouse } from "@/lib/api/master-data";
 import { ALL_WAREHOUSES, useSessionStore } from "@/stores/session-store";
 
 export function TopBar() {
@@ -12,6 +13,31 @@ export function TopBar() {
   const warehouseId = useSessionStore((state) => state.warehouseId);
   const setWarehouseId = useSessionStore((state) => state.setWarehouseId);
   const [pending, setPending] = useState(false);
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const [warehouseError, setWarehouseError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void listEveryPage((page) => listWarehouses({ page, pageSize: PICKER_PAGE_SIZE }))
+      .then((rows) => {
+        if (cancelled) {
+          return;
+        }
+        setWarehouses(rows);
+        const current = useSessionStore.getState().warehouseId;
+        if (current !== ALL_WAREHOUSES && !rows.some((row) => row.id === current)) {
+          setWarehouseId(ALL_WAREHOUSES);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setWarehouseError("Could not load warehouses");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [setWarehouseId]);
 
   const onLogout = async () => {
     setPending(true);
@@ -36,7 +62,17 @@ export function TopBar() {
           className="rounded border border-light-outline-variant bg-light-surface-container-lowest py-1.5 pr-8 pl-3 font-label text-label-lg text-light-on-surface focus:border-light-primary focus:ring-light-primary"
         >
           <option value={ALL_WAREHOUSES}>All warehouses</option>
+          {warehouses.map((warehouse) => (
+            <option key={warehouse.id} value={warehouse.id}>
+              {warehouse.code} · {warehouse.name}
+            </option>
+          ))}
         </select>
+        {warehouseError ? (
+          <span role="alert" className="font-body text-body-sm text-light-error">
+            {warehouseError}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex items-center gap-4">
