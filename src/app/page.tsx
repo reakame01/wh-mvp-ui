@@ -3,8 +3,9 @@ export default function HomePage() {
     <section>
       <h1 className="font-headline text-headline-md text-light-on-surface">Home</h1>
       <p className="mt-1 font-body text-body-md text-light-on-surface-variant">
-        Stock balances and the movement ledger are in Inventory. Inbound,
-        outbound, and the dashboard come in later slices.
+        Stock balances and the movement ledger are in Inventory. Purchase
+        orders and goods receipts are in Inbound. Outbound and the dashboard
+        come in later slices.
       </p>
     </section>
   );
