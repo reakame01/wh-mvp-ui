@@ -108,7 +108,7 @@ export const PAGE_COPY: Record<string, { title: string; description: string }> =
   },
   "/stock/adjustments": {
     title: "Adjustments",
-    description: "Count corrections and write-offs will be posted from here.",
+    description: "Post a quantity change or a counted quantity, and review recent adjustments.",
   },
   "/purchase-orders": {
     title: "Purchase orders",

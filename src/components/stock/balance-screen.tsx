@@ -13,6 +13,7 @@ import {
 } from "@/components/list/list-layout";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { errorText, formatTimestamp } from "@/lib/api/master-data";
+import { useSessionStore } from "@/stores/session-store";
 import {
   getStockBalance,
   isLowStock,
@@ -32,8 +33,17 @@ const BALANCE_SORT: SortOption[] = [
 
 export function BalanceScreen() {
   const router = useRouter();
+  const canWrite = useSessionStore((state) => state.permissions.includes("stock:write"));
   const { search, warehouseId, scopedWarehouse, locationId } = useStockWarehouse();
   const listState = search.list();
+  const openAdjust = (nextProductId: string, nextLocationId: string) => {
+    const params = new URLSearchParams({
+      productId: nextProductId,
+      locationId: nextLocationId,
+    });
+    router.push(`/stock/adjustments?${params.toString()}`);
+  };
+
   const productId = search.param("productId");
   const lowStock = search.param("lowStock") === "true";
   const detailToken = useRef(0);
@@ -214,20 +224,34 @@ export function BalanceScreen() {
             header: "Actions",
             align: "right",
             render: (row) => (
-              <button
-                type="button"
-                className="rounded border border-light-outline-variant px-2.5 py-1 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  const params = new URLSearchParams({
-                    productId: row.productId,
-                    locationId: row.locationId,
-                  });
-                  router.push(`/stock/movements?${params.toString()}`);
-                }}
-              >
-                View movements
-              </button>
+              <span className="inline-flex gap-2">
+                <button
+                  type="button"
+                  className="rounded border border-light-outline-variant px-2.5 py-1 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const params = new URLSearchParams({
+                      productId: row.productId,
+                      locationId: row.locationId,
+                    });
+                    router.push(`/stock/movements?${params.toString()}`);
+                  }}
+                >
+                  View movements
+                </button>
+                {canWrite ? (
+                  <button
+                    type="button"
+                    className="rounded border border-light-outline-variant px-2.5 py-1 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openAdjust(row.productId, row.locationId);
+                    }}
+                  >
+                    Adjust
+                  </button>
+                ) : null}
+              </span>
             ),
           },
         ]}
@@ -268,6 +292,15 @@ export function BalanceScreen() {
             </DrawerField>
             <DrawerField label="Updated">{formatTimestamp(selectedRow.updatedAt)}</DrawerField>
           </dl>
+        ) : null}
+        {selectedRow && canWrite ? (
+          <button
+            type="button"
+            className="mt-4 w-fit rounded border border-light-outline-variant px-2.5 py-1 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
+            onClick={() => openAdjust(selectedRow.productId, selectedRow.locationId)}
+          >
+            Adjust
+          </button>
         ) : null}
       </ReadDrawer>
     </>
