@@ -4,15 +4,17 @@ Web client for the Warehouse MVP API. The API is the showcase. This app stays a 
 
 ## Stack
 
-| Concern | Choice |
-|---------|--------|
-| App | Next.js 16 (App Router, TypeScript) |
-| Server state | TanStack Query, provided in `src/components/providers.tsx` |
-| Client state | Zustand. Add a store under `src/stores/` when a screen needs one |
-| Styling | Tailwind CSS v4 |
-| Components | shadcn/ui (`base-nova`) in `src/components/ui/` |
+| Concern | What the app uses |
+|---------|-------------------|
+| App | Next.js 16 (App Router, TypeScript), React 19 |
+| API calls | `fetch` in `src/lib/api/*`, through the `/backend` rewrite |
+| Session | Zustand persist store in `src/stores/session-store.ts` |
+| Styling | Tailwind CSS v4 (`light-*` tokens) |
+| Shared UI | `src/components/ui/` — button, toast, status badge, confirm dialog |
 | Icons | Lucide |
-| Forms | React Hook Form + Zod, with `@hookform/resolvers/zod` |
+| Sign-in form | React Hook Form for the inputs, Zod `safeParse` for the values |
+
+`QueryClientProvider` is mounted in `src/components/providers.tsx`. Screens do not call `useQuery` or `useMutation`. They call the modules in `src/lib/api` and keep the response in component state. There is no `npm test` script. `npm run lint` and `npm run typecheck` are the checks.
 
 ## Run locally
 
@@ -38,14 +40,31 @@ Open http://localhost:3001.
 
 | Variable | Purpose |
 |----------|---------|
-| `NEXT_PUBLIC_API_BASE_URL` | API origin, default `http://localhost:3000` |
+| `NEXT_PUBLIC_API_BASE_URL` | API origin, default `http://localhost:3000`. The browser calls `/backend/*`; `next.config.ts` rewrites that to this origin |
 
 Do not commit `.env.local`.
 
-## Where new UI goes
+Sign in at http://localhost:3001/sign-in. With no `next` query, a successful sign-in opens `/`. A `next` value that is a single-slash path, and is not `/sign-in`, is used instead.
 
-- Routes: `src/app/`
-- Shared client providers: `src/components/providers.tsx`
-- shadcn components: add with `npx shadcn@latest add <name>`
-- API reads and writes: TanStack Query hooks next to the feature
-- Form schema: a Zod schema beside the form, passed through `zodResolver`
+Seeded API admin (local/demo only): `admin@warehouse.local` / `ChangeMeAdmin123!`.
+
+## Screens
+
+The shell is in `src/components/shell/`. A route is open to every signed-in role unless `ROUTE_PERMISSIONS` names a code. Today that is only `/audit-log` (`audit:read`, Manager and Admin) and `/users` (`users:write`, Admin).
+
+| Route | What it does |
+|-------|----------------|
+| `/` | Dashboard from `GET /dashboard/summary`. The top-bar warehouse is the filter. All warehouses omits `warehouseId` |
+| `/stock/balances` | On-hand, reserved, and available. `lowStock` and `productId` come from the query |
+| `/stock/movements` | Ledger list. `movementId` opens the movement drawer |
+| `/stock/adjustments` | Post `quantityDelta` or `countedQuantity`, and reverse one adjustment |
+| `/purchase-orders`, `/purchase-orders/new`, `/purchase-orders/[id]` | Draft, submit, cancel, and open a receipt |
+| `/goods-receipts`, `/goods-receipts/[id]` | Receipts posted against purchase orders |
+| `/sales-orders`, `/sales-orders/new`, `/sales-orders/[id]` | Draft through ship, including allocate, pick, and the pick list |
+| `/transfers`, `/transfers/new`, `/transfers/[id]` | Draft, dispatch, receive, and cancel |
+| `/products`, `/categories`, `/warehouses`, `/suppliers`, `/customers` | Master data lists and edit drawers |
+| `/audit-log` | Audit list and before/after drawer |
+| `/users` | Create a user |
+| `/sign-in` | Email and password |
+
+Purchase-order counts on the dashboard stay company-wide. Sales-order links add `warehouseId` only when a warehouse is selected. Transfer links send `trStatus` and do not send a warehouse.
