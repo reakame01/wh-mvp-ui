@@ -186,3 +186,19 @@
     @apply font-body;
   }
 }
+
+@media print {
+  aside,
+  header {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  [data-print-hide] {
+    display: none !important;
+  }
+}

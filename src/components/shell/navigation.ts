@@ -96,7 +96,7 @@ export const PAGE_COPY: Record<string, { title: string; description: string }> =
   "/": {
     title: "Home",
     description:
-      "Stock balances and the movement ledger are in Inventory. Purchase orders and goods receipts are in Inbound. Outbound and the dashboard come in later slices.",
+      "Stock balances, the movement ledger, and adjustments are in Inventory. Purchase orders and goods receipts are in Inbound. Sales orders are in Outbound. Transfers and the dashboard come in later slices.",
   },
   "/stock/balances": {
     title: "Stock balances",
@@ -120,7 +120,7 @@ export const PAGE_COPY: Record<string, { title: string; description: string }> =
   },
   "/sales-orders": {
     title: "Sales orders",
-    description: "Allocation, picking, and shipment will be handled here.",
+    description: "Create a draft, allocate stock, pick, ship, and print the pick list.",
   },
   "/transfers": {
     title: "Transfers",
